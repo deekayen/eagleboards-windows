@@ -22,11 +22,24 @@
 //
 // Accessibility (WCAG 2.2 AA) lives here as much as in the markup: errors
 // are named in words beside their field and in a summary (3.3.1, 3.3.3),
-// progress and failures are announced (4.1.3), nothing is timed (2.2.1), and
+// progress and failures are announced (4.1.3), no step gives the person a
+// time limit (2.2.1), and
 // nothing on a page changes on its own while someone is reading it (2.2.2).
 // A page leaves only when told to: a sign-in that went through goes straight
 // back to the welcome page, whose list then shows the new name first.
+//
+// Stations may be tablets or laptops: the welcome page draws its two ways in
+// for the pointer the device has (checkin.css; SPEC.md D-18, amended
+// 2026-12-03).
 // ------------------------------------------------------------------------
+
+// How long the page waits for the scheduler to answer a sign-in before it
+// says so. A sign-in is answered in well under a second; one that hangs is
+// a network that dropped out, and the person at the station should hear so
+// while they are still there. The page can't tell whether the sign-in
+// arrived, only that no answer did, and sending it again updates the same
+// record.
+var EB_SEND_TIMEOUT_MS = 15000;
 
 function ebFormBody(fields) {
    var parts = [];
@@ -38,16 +51,28 @@ function ebFormBody(fields) {
    return parts.join("&");
 }
 
-// POST a form. Resolves { ok, text }.
+// POST a form. Resolves { ok, text }, or { ok: false, timedOut: true } when
+// no answer came within EB_SEND_TIMEOUT_MS. A request with no answer used to
+// leave "Signing you in..." on screen for as long as the network was out.
 function ebPostForm(path, fields) {
+   var controller = typeof AbortController === "function" ? new AbortController() : null;
+   var timer = controller ? setTimeout(function () { controller.abort(); }, EB_SEND_TIMEOUT_MS) : null;
    return fetch(path, {
       method: "POST",
       headers: { "Content-Type": "application/x-www-form-urlencoded" },
-      body: ebFormBody(fields)
+      body: ebFormBody(fields),
+      signal: controller ? controller.signal : undefined
    }).then(function (response) {
       return response.text().then(function (text) {
+         clearTimeout(timer);
          return { ok: response.status === 200, text: text };
       });
+   }, function (error) {
+      clearTimeout(timer);
+      if (error && error.name === "AbortError") {
+         return { ok: false, timedOut: true };
+      }
+      throw error;
    });
 }
 
@@ -317,15 +342,30 @@ function ebSignInForm(form, options) {
       ebPostForm(options.registerPath, fields).then(function (result) {
          if (result.ok) {
             finish();
-         } else {
-            submitButton.disabled = false;
-            say(result.text || "That didn't go through. Please try again, or ask someone at the table.", "error");
+            return;
          }
+         submitButton.disabled = false;
+         submitButton.focus();
+         say(result.timedOut
+            ? "The scheduler didn't answer. Please try again, or ask someone at the table."
+            : result.text || "That didn't go through. Please try again, or ask someone at the table.", "error");
       }).catch(function () {
          submitButton.disabled = false;
+         submitButton.focus();
          say("That didn't go through. Please try again, or ask someone at the table.", "error");
       });
    });
+
+   // ---- the Sign in bar never covers the field in focus (2.4.11) ----
+   // A message beside Sign in makes the pinned bar taller than the fixed
+   // margin the stylesheet keeps for it, and a field reached with Tab then
+   // scrolled in behind the bar. The margin follows the bar's real height.
+   var actionBar = form.querySelector(".action-bar");
+   if (actionBar && typeof ResizeObserver === "function") {
+      new ResizeObserver(function () {
+         document.documentElement.style.scrollPaddingBottom = (actionBar.offsetHeight + 16) + "px";
+      }).observe(actionBar);
+   }
 
    // ---- done: straight back to the start, with no page to click past.
    // Their name heads the welcome page's list, which is the confirmation.

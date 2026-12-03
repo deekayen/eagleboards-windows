@@ -148,31 +148,58 @@ h3 { margin: 0; font-size: 1.125rem; line-height: 1.3; }
 .hint { margin: 0.25rem 0 0; font-size: 0.875rem; color: var(--text-2); }
 
 /* ---------------------------------------------------------- welcome page */
+/* Two columns of the same width, so the two ways in are drawn alike
+   whatever their words; one column on a narrow window. */
 .choices {
    display: grid;
-   grid-template-columns: repeat(auto-fit, minmax(15rem, 1fr));
+   grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 22rem));
+   grid-auto-rows: 1fr;
+   justify-content: center;
    gap: 1rem;
    margin: 0 0 2rem;
 }
 
-/* The two ways in are links (they go to another page), drawn as big tiles,
-   both alike: when one was filled, people took it for already chosen. */
+/* The two ways in are links (they go to another page), both drawn alike:
+   when one was filled, people took it for already chosen. With a mouse or
+   touchpad only they are buttons, as on any other computer screen. Big tiles
+   made people at laptop stations tap a screen that doesn't take touch
+   (SPEC.md D-18, amended 2026-12-03). */
 .choice {
    display: flex;
    flex-direction: column;
    justify-content: center;
-   gap: 0.25rem;
-   min-height: 7.5rem;
-   padding: 1.25rem 1.5rem;
-   border: 2px solid var(--control-border);
-   border-radius: 0.75rem;
+   align-items: center;
+   gap: 0.125rem;
+   min-height: 2.75rem;
+   padding: 0.75rem 1.5rem;
+   text-align: center;
+   border: 1px solid var(--control-border);
+   border-radius: 0.5rem;
    background: var(--surface);
    color: var(--text);
    text-decoration: none;
+   cursor: pointer;
 }
-.choice-title { font-size: 1.625rem; font-weight: 700; line-height: 1.2; }
-.choice-detail { font-size: 1rem; color: var(--text-2); }
+.choice-title { font-size: 1.25rem; font-weight: 600; line-height: 1.3; }
+.choice-detail { font-size: 0.875rem; color: var(--text-2); }
 .choice:hover { background: var(--surface-alt); }
+
+/* Where a finger can choose them (a tablet, a phone, a touch screen), the
+   big tiles a fingertip wants. */
+@media (any-pointer: coarse) {
+   .choices { grid-template-columns: repeat(auto-fit, minmax(15rem, 1fr)); grid-auto-rows: auto; }
+   .choice {
+      align-items: stretch;
+      text-align: left;
+      gap: 0.25rem;
+      min-height: 7.5rem;
+      padding: 1.25rem 1.5rem;
+      border-width: 2px;
+      border-radius: 0.75rem;
+   }
+   .choice-title { font-size: 1.625rem; font-weight: 700; line-height: 1.2; }
+   .choice-detail { font-size: 1rem; }
+}
 
 .lists {
    display: grid;

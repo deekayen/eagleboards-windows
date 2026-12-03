@@ -21,8 +21,10 @@ namespace EagleBoards.UiSnapshots;
 ///   seat-board.gif      dark, Bill Amend seated with Guion Bluford and Steve Fossett in 200B
 ///   complete-board.gif  light, Arthur Eldred's board completed and room 101 freed
 ///   checkin.png, youth.png, adult.png
-///                       the shared check-in pages as a tablet shows them, in light,
-///                       photographed with Edge (or Chrome) headless
+///                       the shared check-in pages in a 1180 x 820 window, in light,
+///                       photographed with Edge (or Chrome) headless; it has no
+///                       touch, so the welcome page shows its mouse-and-touchpad
+///                       buttons, not a tablet's tiles (SPEC.md D-18, amended 2026-12-03)
 ///
 /// The record clock is simulated, so every timer reads as the scene needs. The
 /// names are public figures; nothing else about them is real, and nothing reads
@@ -125,7 +127,7 @@ internal static class Site
             GifWriter.Write(Path.Combine(outDir, "complete-board.gif"), complete);
             win.Hide();
 
-            // The check-in pages, as a tablet at the door shows them.
+            // The check-in pages, as a station without touch shows them.
             var url = session.LocalUrl;
             Browser(url, Path.Combine(outDir, "checkin.png"));
             Browser(url + "youth_register", Path.Combine(outDir, "youth.png"));
@@ -294,7 +296,7 @@ internal static class Site
         Program.Pump();
     }
 
-    /// <summary>A landscape tablet (1180 x 820) at 2x, in light, photographed by a headless Edge or Chrome.</summary>
+    /// <summary>A 1180 x 820 window at 2x, in light, photographed by a headless Edge or Chrome, which has no touch.</summary>
     private static void Browser(string url, string path)
     {
         string[] candidates =

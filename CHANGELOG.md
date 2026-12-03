@@ -6,6 +6,22 @@ with its exe; this says why to update. Decisions behind the changes are in
 [`docs/decisions`](docs/decisions/README.md) and, for behavior all three
 versions share, `SPEC.md` in `deekayen/eagleboards-shared`.
 
+## Not yet released
+
+### Changed
+
+- **The check-in pages suit laptop stations** (SPEC.md D-18, amended
+  2026-12-03). With a mouse or touchpad, the welcome page's *I am a youth*
+  and *I am 21 or older* are ordinary buttons, the same size side by side.
+  On a tablet, phone, or touch screen they are the big tiles as before. At
+  laptop stations without touch screens, the tiles had people tapping the
+  screen, and some walked away from a sign-in they thought they had sent.
+- **A sign-in that gets no answer says so.** If the scheduler doesn't answer
+  within 15 seconds, the form says so and keeps what was typed, where it
+  used to say "Signing you in…" for as long as the network was out. Focus
+  goes back to Sign in after any failed sign-in, and the pinned Sign in bar
+  no longer covers the field in focus when a message makes it taller.
+
 ## 2026.11.27
 
 ### Fixed
