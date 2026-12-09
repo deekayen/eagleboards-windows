@@ -6,7 +6,7 @@ with its exe; this says why to update. Decisions behind the changes are in
 [`docs/decisions`](docs/decisions/README.md) and, for behavior all three
 versions share, `SPEC.md` in `deekayen/eagleboards-shared`.
 
-## Not yet released
+## 2026.12.08
 
 ### Changed
 
